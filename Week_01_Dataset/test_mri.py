@@ -2,18 +2,31 @@
 import os
 import nibabel as nib
 
-folder = r"G:\pooja\Alzheimer_Project\Week_01_Dataset\OASIS_2\OAS2_RAW_PART1\OAS2_0001_MR1\RAW"
+base = input("Enter OASIS_2 dataset folder path: ").strip().strip('"')
 
-for file in os.listdir(folder):
-    if file.lower().endswith(".hdr"):
-        path = os.path.join(folder, file)
+if not os.path.isdir(base):
+    print("Dataset folder not found!")
+    exit()
 
-        print("Loading MRI:", file)
+mri_file = None
 
-        img = nib.load(path)
+for root, dirs, files in os.walk(base):
+    if os.path.basename(root) == "RAW":
+        for file in files:
+            if file.lower().endswith(".hdr"):
+                mri_file = os.path.join(root, file)
+                break
 
-        print("MRI Shape:", img.shape)
-        print("Data Type:", img.get_data_dtype())
-        print("MRI loaded successfully!")
-
+    if mri_file:
         break
+
+if mri_file:
+    print("Loading MRI:", os.path.basename(mri_file))
+
+    img = nib.load(mri_file)
+
+    print("MRI Shape:", img.shape)
+    print("Data Type:", img.get_data_dtype())
+    print("MRI loaded successfully!")
+else:
+    print("No MRI file found!")
