@@ -15,30 +15,35 @@ excel = os.path.join(
 
 df = pd.read_excel(excel)
 
-# Find patients having Converted records
 converted_ids = df.loc[
     df["Group"] == "Converted", "Subject ID"
 ].unique()
 
-# Get all visits of those patients
 result = df[df["Subject ID"].isin(converted_ids)].copy()
-
 result = result.sort_values(["Subject ID", "Visit"])
 
-columns = [
-    "Subject ID", "MRI ID", "Group",
-    "Visit", "MR Delay", "Age", "MMSE", "CDR"
-]
+summary = result.groupby("Subject ID").agg(
+    First_CDR=("CDR", "first"),
+    Last_CDR=("CDR", "last"),
+    Total_Visits=("CDR", "count")
+).reset_index()
 
-result = result[columns]
+summary["CDR_Change"] = summary["Last_CDR"] - summary["First_CDR"]
 
-print("TOTAL CONVERTED PATIENTS:", len(converted_ids))
-print("TOTAL RECORDS OF THESE PATIENTS:", len(result))
+summary["CDR_Status"] = summary["CDR_Change"].apply(
+    lambda x: "Increased" if x > 0
+    else "Decreased" if x < 0
+    else "No Change"
+)
 
-print("\nCOMPLETE VISIT-WISE HISTORY:")
-print(result.to_string(index=False))
+print("TOTAL PATIENTS:", len(summary))
+print("\nCDR TRANSITION SUMMARY:")
+print(summary.to_string(index=False))
 
-output = os.path.join(base, "OASIS_converted_transition_analysis.csv")
-result.to_csv(output, index=False)
+print("\nCDR STATUS COUNTS:")
+print(summary["CDR_Status"].value_counts())
 
-print("\nTransition analysis report saved successfully!")
+output = os.path.join(base, "OASIS_CDR_transition_analysis.csv")
+summary.to_csv(output, index=False)
+
+print("\nCDR analysis report saved successfully!")
