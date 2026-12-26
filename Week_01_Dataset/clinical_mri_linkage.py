@@ -2,12 +2,20 @@
 import os
 import pandas as pd
 
-base = r"G:\pooja\Alzheimer_Project\Week_01_Dataset\OASIS_2"
+base = input("Enter OASIS_2 dataset folder path: ").strip().strip('"')
+
+if not os.path.isdir(base):
+    print("Dataset folder not found!")
+    exit()
 
 excel = os.path.join(
     base,
     "oasis_longitudinal_demographics-8d83e569fa2e2d30.xlsx"
 )
+
+if not os.path.isfile(excel):
+    print("Excel file not found!")
+    exit()
 
 df = pd.read_excel(excel)
 
