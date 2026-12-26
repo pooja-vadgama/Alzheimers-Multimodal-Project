@@ -1,63 +1,49 @@
 
 import os
+import nibabel as nib
 import pandas as pd
 
-base = r"G:\pooja\Alzheimer_Project\Week_01_Dataset\OASIS_2"
+base = input("Enter OASIS_2 dataset folder path: ").strip().strip('"')
 
-df = pd.read_excel(
-    os.path.join(base, "oasis_longitudinal_demographics-8d83e569fa2e2d30.xlsx")
-)
+if not os.path.isdir(base):
+    print("Dataset folder not found!")
+    exit()
 
-roots = [
-    os.path.join(base, "OAS2_RAW_PART1"),
-    os.path.join(base, "OAS2_RAW_PART2")
-]
+records = []
+total_hdr = 0
+total_img = 0
+complete_pairs = 0
 
-results = []
+for root, dirs, files in os.walk(base):
+    if os.path.basename(root) != "RAW":
+        continue
 
-for mri_id in df["MRI ID"].astype(str).str.strip():
+    hdr_files = [f for f in files if f.lower().endswith(".hdr")]
+    img_files = [f for f in files if f.lower().endswith(".img")]
 
-    hdr = set()
-    img = set()
+    total_hdr += len(hdr_files)
+    total_img += len(img_files)
 
-    for root in roots:
-        folder = os.path.join(root, mri_id)
+    for hdr in hdr_files:
+        img = hdr[:-4] + ".img"
+        matched = img in img_files
 
-        if os.path.isdir(folder):
-            for path, dirs, files in os.walk(folder):
-                for file in files:
-                    name, ext = os.path.splitext(file)
-                    if ext.lower() == ".hdr":
-                        hdr.add((name.lower(), file))
-                    elif ext.lower() == ".img":
-                        img.add((name.lower(), file))
+        if matched:
+            complete_pairs += 1
 
-    hdr_names = {x[0] for x in hdr}
-    img_names = {x[0] for x in img}
-    pairs = hdr_names & img_names
+        records.append({
+            "Folder": os.path.basename(os.path.dirname(root)),
+            "HDR File": hdr,
+            "IMG File": img if matched else "",
+            "Complete Pair": matched
+        })
 
-    results.append({
-        "MRI ID": mri_id,
-        "HDR Files": len(hdr),
-        "IMG Files": len(img),
-        "Complete Pairs": len(pairs),
-        "Status": "Matched" if pairs else "Missing"
-    })
+report = os.path.join(base, "OASIS_NIfTI_pair_report.csv")
+pd.DataFrame(records).to_csv(report, index=False)
 
-report = pd.DataFrame(results)
-
-print("TOTAL MRI RECORDS:", len(report))
-print("MRI FOLDERS WITH COMPLETE PAIRS:",
-      (report["Complete Pairs"] > 0).sum())
-print("MRI FOLDERS WITHOUT PAIRS:",
-      (report["Complete Pairs"] == 0).sum())
-print("TOTAL HDR FILES:", report["HDR Files"].sum())
-print("TOTAL IMG FILES:", report["IMG Files"].sum())
-print("TOTAL COMPLETE PAIRS:", report["Complete Pairs"].sum())
-
-report.to_csv(
-    os.path.join(base, "OASIS_NIfTI_pair_report.csv"),
-    index=False
-)
+print("\nTOTAL MRI FOLDERS:", len(set(r["Folder"] for r in records)))
+print("TOTAL HDR FILES:", total_hdr)
+print("TOTAL IMG FILES:", total_img)
+print("TOTAL COMPLETE PAIRS:", complete_pairs)
 
 print("\nReport saved successfully!")
