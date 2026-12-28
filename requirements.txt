@@ -3,3 +3,4 @@ openpyxl
 nibabel
 numpy
 matplotlib
+scikit-learn
