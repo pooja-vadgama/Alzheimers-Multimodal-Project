@@ -97,3 +97,19 @@ The following scripts were developed for dataset inspection and analysis:
 ## 6. Generated Reports
 
 The analysis scripts generate CSV and TXT reports containing patient-level inventory, MRI verification, linkage,
+
+## 7. Data Visualizations
+
+The following charts summarize the OASIS-2 dataset analysis.
+
+### Patient Group Distribution
+![Patient Group Distribution](visualizations/patient_group_distribution.png)
+
+### Visit Distribution
+![Visit Distribution](visualizations/visit_distribution.png)
+
+### Visit Interval Distribution
+![Visit Interval Distribution](visualizations/visit_interval_distribution.png)
+
+### Missing Clinical Values
+![Missing Clinical Values](visualizations/missing_clinical_values.png)
