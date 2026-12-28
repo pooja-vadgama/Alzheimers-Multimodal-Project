@@ -113,3 +113,7 @@ The following charts summarize the OASIS-2 dataset analysis.
 
 ### Missing Clinical Values
 ![Missing Clinical Values](visualizations/missing_clinical_values.png)
+
+### Week 02 - Clinical Data Preprocessing
+
+[View Week 02 Documentation](Week_02_Clinical_Preprocessing/README.md)
